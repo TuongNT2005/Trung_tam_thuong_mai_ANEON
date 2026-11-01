@@ -1,0 +1,6 @@
+# Profile test: JWT tat, stub local identity bat (co nhan), du lieu xac thuc test truyen qua header X-Actor-*.
+aneon:
+  security:
+    jwt-enabled: false
+    local-identity-enabled: true
+  public-checkin-base-url: https://aneon.local/checkin
