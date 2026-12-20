@@ -189,6 +189,9 @@ public class CuaHangSapServiceImpl implements CuaHangSapService {
             newPremise = lockTwoPremises(currentPremise == null ? null : currentPremise.getId(),
                     request.premiseId());
         }
+        if (newPremise == null) {
+            throw ApiException.validation("premiseId", "Cua hang phai gan voi mot mat bang hop le");
+        }
         UUID zoneId = newPremise.getZone().getId();
         guard(zoneId);
         NganhHang category = resolveCategory(request.categoryId());
