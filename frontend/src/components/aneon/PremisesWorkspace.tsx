@@ -45,23 +45,68 @@ const historyActions: Record<string, string> = {
   UPDATE_STATUS: "Đổi trạng thái", SYNC_STATUS: "Đồng bộ hợp đồng",
 };
 
+const snapshotLabels: Record<string, string> = {
+  code: "Mã",
+  name: "Tên",
+  type: "Loại",
+  status: "Trạng thái",
+  totalArea: "Tổng diện tích (m²)",
+  allocatedArea: "Diện tích cấp (m²)",
+  zoneId: "Mã khu vực",
+  premiseId: "Mã mặt bằng",
+  categoryId: "Mã ngành hàng",
+  locationId: "Mã vị trí",
+  description: "Mô tả",
+  note: "Ghi chú",
+};
+
+function formatSnapshotValue(key: string, val: unknown): string {
+  if (val === null || val === undefined || val === "") return "—";
+  if (key === "status" && typeof val === "string" && statuses[val]) {
+    return statuses[val];
+  }
+  if (key === "totalArea" || key === "allocatedArea") {
+    const num = Number(val);
+    if (!Number.isNaN(num)) return areaFormat.format(num);
+  }
+  if (typeof val === "object") return JSON.stringify(val);
+  return String(val);
+}
+
 /**
  * Người code: Kiên
  * Ngày code: 31/10/2026
  * Chức năng: Hàm xử lý nghiệp vụ history snapshot
  * Phiên bản: Version 1
  */
-function historySnapshot(value: unknown) {
+function historySnapshot(value: unknown, record?: Row) {
   if (typeof value !== "string" || !value) return "—";
-  let formatted = value;
   try {
     const parsed = JSON.parse(value);
-    if (parsed?.status && statuses[parsed.status]) return statuses[parsed.status];
-    formatted = JSON.stringify(parsed, null, 2);
+    const action = record?.action;
+    if ((action === "UPDATE_STATUS" || action === "SYNC_STATUS") && parsed?.status && statuses[parsed.status]) {
+      return statuses[parsed.status];
+    }
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      const entries = Object.entries(parsed as Record<string, unknown>);
+      return (
+        <details>
+          <summary className="cursor-pointer whitespace-nowrap text-magenta-deep">Xem dữ liệu</summary>
+          <dl className="mt-2 max-h-56 max-w-72 space-y-1 overflow-auto rounded bg-cream p-2 text-xs">
+            {entries.map(([k, v]) => (
+              <div key={k} className="flex flex-wrap gap-x-1.5">
+                <dt className="font-medium text-ink/70">{snapshotLabels[k] ?? k}:</dt>
+                <dd className="break-all text-ink">{formatSnapshotValue(k, v)}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      );
+    }
   } catch { /* Dữ liệu lịch sử cũ. */ }
   return <details>
     <summary className="cursor-pointer whitespace-nowrap text-magenta-deep">Xem dữ liệu</summary>
-    <pre className="mt-2 max-h-56 max-w-72 overflow-auto rounded bg-cream p-2 text-xs whitespace-pre-wrap wrap-break-word">{formatted}</pre>
+    <pre className="mt-2 max-h-56 max-w-72 overflow-auto rounded bg-cream p-2 text-xs whitespace-pre-wrap wrap-break-word">{value}</pre>
   </details>;
 }
 

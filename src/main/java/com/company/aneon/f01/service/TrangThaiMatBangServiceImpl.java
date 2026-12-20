@@ -136,7 +136,7 @@ public class TrangThaiMatBangServiceImpl implements TrangThaiMatBangService {
         }
 
         PremiseStatus previous = premise.getStatus();
-        PremiseStatus target = mapContractStatus(contract, id);
+        PremiseStatus target = mapContractStatus(contract, premise);
         if (target != null && target != previous) {
             StatusTransition.assertCanTransition(previous, target, "mat bang");
             MatBangMapper.Snapshot before = mapper.toSnapshot(premise);
@@ -156,22 +156,22 @@ public class TrangThaiMatBangServiceImpl implements TrangThaiMatBangService {
      * Chức năng: Chuyển đổi và ánh xạ dữ liệu giữa Entity và DTO
      * Phiên bản: Version 1
      */
-    private PremiseStatus mapContractStatus(ContractQueryPort.ContractSummary contract, UUID premiseId) {
+    private PremiseStatus mapContractStatus(ContractQueryPort.ContractSummary contract, MatBang premise) {
         return switch (contract.status() == null ? "" : contract.status()) {
             case CONTRACT_ACTIVE -> PremiseStatus.LEASED;
             case CONTRACT_SIGNED -> PremiseStatus.RESERVED;
             case "EXPIRED", "TERMINATED", "CANCELLED" -> {
                 boolean otherActive = !contractQueryPort
-                        .findActiveContractsForPremiseExcluding(premiseId, contract.id()).isEmpty();
-                PremiseStatus current = matBangRepository.findById(premiseId).map(MatBang::getStatus)
-                        .orElse(PremiseStatus.VACANT);
+                        .findActiveContractsForPremiseExcluding(premise.getId(), contract.id()).isEmpty();
+                PremiseStatus current = premise.getStatus();
                 if (otherActive || current == PremiseStatus.MAINTENANCE
                         || current == PremiseStatus.SUSPENDED || current == PremiseStatus.RETIRED) {
                     yield null;
                 }
                 yield PremiseStatus.VACANT;
             }
-            default -> null;
+            default -> throw ApiException.conflict(
+                    "Khong the dong bo tu dong theo trang thai hop dong: " + contract.status());
         };
     }
     /**

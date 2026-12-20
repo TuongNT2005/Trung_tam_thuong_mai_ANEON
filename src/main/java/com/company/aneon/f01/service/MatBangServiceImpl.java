@@ -160,6 +160,9 @@ public class MatBangServiceImpl implements MatBangService {
     public PremiseDtos.UpdateResult update(UUID id, PremiseDtos.UpdatePremiseRequest request) {
         MatBang premise = matBangRepository.findWithLockById(id)
                 .orElseThrow(() -> ApiException.notFound("Mat bang", id));
+        if (premise.getArchivedAt() != null) {
+            throw ApiException.notFound("Mat bang", id);
+        }
         guard(premise.getZone().getId());
         if (request.version() != premise.getVersion()) {
             throw ApiException.conflict("Phien ban du lieu da thay doi (version=" + premise.getVersion() + ")");
@@ -173,6 +176,9 @@ public class MatBangServiceImpl implements MatBangService {
         if (allocated.compareTo(request.totalArea()) > 0) {
             throw ApiException.conflict("Tong dien tich moi nho hon dien tich da phan bo cho cua hang ("
                     + allocated + " m2)");
+        }
+        if (premise.getLocation() != null && !premise.getLocation().getZone().getId().equals(newZone.getId())) {
+            premise.setLocation(null);
         }
         premise.setName(request.name().trim());
         premise.setZone(newZone);
