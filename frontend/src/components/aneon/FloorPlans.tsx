@@ -48,6 +48,10 @@ export function planForPremise(floorName?: string, zoneName?: string) {
 // cậy vẫn chọn được theo tên, nhưng không bị đặt sai lên ảnh.
 export const planPins: Record<string, { planId: string; x: number; y: number }> = {
   "a0000000-0000-4000-8000-000000000004": { planId: "tang-1", x: 49.2, y: 81.5 },
+  "a0000000-0000-4000-8000-000000000101": { planId: "tang-1", x: 18.0, y: 74.0 },
+  "a0000000-0000-4000-8000-000000000102": { planId: "tang-1", x: 31.0, y: 74.0 },
+  "a0000000-0000-4000-8000-000000000103": { planId: "tang-1", x: 33.0, y: 45.0 },
+  "a0000000-0000-4000-8000-000000000104": { planId: "tang-1", x: 64.0, y: 45.0 },
 };
 
 /**
